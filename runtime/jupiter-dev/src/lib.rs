@@ -20,7 +20,7 @@ use sp_std::prelude::*;
 use sp_version::NativeVersion;
 use sp_version::RuntimeVersion;
 
-use pallet_contracts_rpc_runtime_api::ContractExecResult;
+use pallet_contracts_primitives::ContractExecResult;
 use pallet_transaction_payment_rpc_runtime_api::RuntimeDispatchInfo;
 
 // A few exports that help ease life for downstream crates.
@@ -47,6 +47,7 @@ use jupiter_runtime_common::{
     constants::{currency::*, fee::WeightToFee},
     impls, weights,
 };
+use pallet_transaction_payment::CurrencyAdapter;
 
 #[cfg(feature = "std")]
 /// Wasm binary unwrapped. If built with `BUILD_DUMMY_WASM_BINARY`, the function panics.
@@ -157,7 +158,8 @@ parameter_types! {
 }
 
 impl pallet_authorship::Trait for Runtime {
-    type FindAuthor = (); // would set Default::default() for author
+    type FindAuthor = ();
+    // would set Default::default() for author
     type UncleGenerations = UncleGenerations;
     type FilterUncle = ();
     type EventHandler = ();
@@ -211,8 +213,7 @@ parameter_types! {
 }
 
 impl pallet_transaction_payment::Trait for Runtime {
-    type Currency = Balances;
-    type OnTransactionPayment = impls::ToAuthor<Self>;
+    type OnChargeTransaction = CurrencyAdapter<Balances, impls::ToAuthor<Self>>;
     type TransactionByteFee = TransactionByteFee;
     type WeightToFee = WeightToFee;
     type FeeMultiplierUpdate = impls::SlowAdjustingFeeUpdate<Self>;
@@ -242,6 +243,7 @@ impl pallet_contracts::Trait for Runtime {
     type MaxDepth = pallet_contracts::DefaultMaxDepth;
     type MaxValueSize = pallet_contracts::DefaultMaxValueSize;
     type WeightPrice = pallet_transaction_payment::Module<Self>;
+    type WeightInfo = pallet_contracts::weights::SubstrateWeight<Self>;
 }
 
 impl pallet_sudo::Trait for Runtime {
@@ -273,7 +275,7 @@ construct_runtime!(
         Indices: pallet_indices::{Module, Call, Storage, Config<T>, Event<T>},
         TransactionPayment: pallet_transaction_payment::{Module, Storage},
 
-        Contracts: pallet_contracts::{Module, Call, Config, Storage, Event<T>},
+        Contracts: pallet_contracts::{Module, Call, Config<T>, Storage, Event<T>},
         ContractsExt: pallet_contracts_ext::{Module, Call, Storage, Event<T>},
 
         Sudo: pallet_sudo::{Module, Call, Config<T>, Storage, Event<T>},
@@ -411,16 +413,7 @@ impl_runtime_apis! {
             gas_limit: u64,
             input_data: Vec<u8>,
         ) -> ContractExecResult {
-            let (exec_result, gas_consumed) =
-                Contracts::bare_call(origin, dest.into(), value, gas_limit, input_data);
-            match exec_result {
-                Ok(v) => ContractExecResult::Success {
-                    flags: v.flags.bits(),
-                    data: v.data,
-                    gas_consumed: gas_consumed,
-                },
-                Err(_) => ContractExecResult::Error,
-            }
+            Contracts::bare_call(origin, dest.into(), value, gas_limit, input_data)
         }
 
         fn get_storage(
