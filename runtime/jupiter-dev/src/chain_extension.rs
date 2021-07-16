@@ -79,7 +79,7 @@ impl<C: pallet_contracts::Config> ChainExtension<C> for DevExtension<C> {
 
                 env.charge_weight(randomness_gas())?;
 
-                let input: Vec<u8> = env.read_as()?;
+                let input: Vec<u8> = env.read_as_unbounded(env.in_len())?;
 
                 let randomness =
                     <Runtime as frame_system::Config>::Hashing::hash_of(&input.as_slice());
