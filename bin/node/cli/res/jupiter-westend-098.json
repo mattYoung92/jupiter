@@ -3,8 +3,8 @@
   "id": "jupiter_pc1",
   "chainType": "Live",
   "bootNodes": [
-    "/dns/1.p2p.jupiter.patract-westend.patract.cn/tcp/30360/p2p/12D3KooWH9LTxtrnQHMtwThpb4HKx6k8qqzGaoDnQJL4FqVH8R9X",
-    "/dns/2.p2p.jupiter.patract-westend.patract.cn/tcp/30362/p2p/12D3KooWJ3HpPcbteKtk57mvSDHDnZZSpQPDxxK3mZqch3FvCVMd"
+    "/dns/1.p2p.jupiter.patract-westend.patract.cn/tcp/30360/p2p/12D3KooWPH8VstsmezoALoqeZ7DKZu8KdE1j63k963fDMoWbZ9NP",
+    "/dns/2.p2p.jupiter.patract-westend.patract.cn/tcp/30362/p2p/12D3KooWEJpmxxMbFHWzGFBaqBS14rxeRKXCG2sCUs41XhTS99Ag"
   ],
   "telemetryEndpoints": [
     [
